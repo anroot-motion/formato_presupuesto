@@ -1135,6 +1135,8 @@ TÉCNICOS</h1>
 .featrows > div:last-child { border-bottom:none; }
 .featrows .ft { font-size:9pt; line-height:13.5pt; color:var(--deep); }
 .featchk { position:absolute; right:9pt; top:6pt; font-family:var(--mono); font-size:9.75pt; color:var(--blue); }
+.xttit { flex:none; margin-top:10.1pt; font-size:11.25pt; line-height:18pt; color:var(--deep); white-space:pre-line; outline:none; }
+.xttit:hover { background:rgba(2,140,214,.07); cursor:text; }
 .xtabla { flex:none; margin-top:10.1pt; background:#fff; border:.75pt solid var(--deep); }
 .xtr { display:grid; grid-template-columns:1fr 1fr; position:relative; border-top:.75pt solid var(--line); }
 .xtr:first-child { border-top:none; }
@@ -2639,8 +2641,20 @@ function _tablaFilas(ruta,crear){
   if(!Array.isArray(dueño[k])||!dueño[k].length){ if(!crear) return _tablaNueva(); dueño[k]=_tablaNueva(); }
   return dueño[k];
 }
+/* texto opcional sobre la tabla: página "Tabla" → S.extras[i].tablaTit · bloque LEGO → bloque.txt */
+function _tablaTitRef(ruta){
+  const p=String(ruta).split(":");
+  const x=(S.extras||[])[+p[1]]; if(!x) return null;
+  if(p[0]==="lego"){ const bk=(x.bloques||[])[+p[2]]; return bk?{o:bk,k:"txt"}:null; }
+  return {o:x,k:"tablaTit"};
+}
+const _tablaTit=ruta=>{ const r=_tablaTitRef(ruta); return r?String(r.o[r.k]||""):""; };
+function _tablaTitSet(ruta,v){ const r=_tablaTitRef(ruta); if(r) r.o[r.k]=v; }
 function _tablaHTML(ruta,filas){
-  return `<div class="xtabla">`+filas.map((f,r)=>`<div class="xtr">`+
+  const tit=_tablaTit(ruta);
+  /* vacío: se ve solo en pantalla como indicación (upload-cue no sale en PDF ni PPT) */
+  return `<div class="xttit${tit.trim()?"":" upload-cue"}"${_ce(`data-xtt="${ruta}" data-ph="Título de la tabla (opcional)…"`)}>${esc(tit)}</div>`+
+    `<div class="xtabla">`+filas.map((f,r)=>`<div class="xtr">`+
       `<div class="xtd"${_ce(`data-xt="${ruta}:${r}:0" data-ph="Texto…"`)}>${esc(f[0])}</div>`+
       `<div class="xtd"${_ce(`data-xt="${ruta}:${r}:1" data-ph="Texto…"`)}>${esc(f[1])}</div>`+
       (filas.length>1?`<span class="upload-cue xtdel" onclick="tablaFila('${ruta}',${r},-1)" title="Quitar esta fila">✕</span>`:"")+
@@ -2648,7 +2662,7 @@ function _tablaHTML(ruta,filas){
     `<div class="upload-cue cq-addbox xtadd" onclick="tablaFila('${ruta}',${filas.length-1},1)" title="Agregar una fila al final">＋ fila</div>`;
 }
 function _tablaPanelHTML(ruta,filas){
-  return `<div class="xt-panel">`+filas.map((f,r)=>`<div style="display:grid;grid-template-columns:1fr 1fr 24px;gap:6px;margin-top:6px;align-items:start">`+
+  return `<div class="xt-panel"><input type="text" data-xttp="${ruta}" value="${esc(_tablaTit(ruta))}" placeholder="Título de la tabla (opcional)" style="margin-top:6px">`+filas.map((f,r)=>`<div style="display:grid;grid-template-columns:1fr 1fr 24px;gap:6px;margin-top:6px;align-items:start">`+
       `<textarea rows="1" data-xtp="${ruta}:${r}:0" placeholder="Fila ${r+1} · columna 1" style="min-height:32px">${esc(f[0])}</textarea>`+
       `<textarea rows="1" data-xtp="${ruta}:${r}:1" placeholder="Fila ${r+1} · columna 2" style="min-height:32px">${esc(f[1])}</textarea>`+
       `<button class="del" style="position:static;padding:6px 4px"${filas.length>1?"":" disabled"} title="Quitar esta fila" onclick="tablaFila('${ruta}',${r},-1)">✕</button>`+
@@ -2656,6 +2670,9 @@ function _tablaPanelHTML(ruta,filas){
     `<button class="addbtn" style="margin-top:8px" onclick="tablaFila('${ruta}',${filas.length-1},1)">+ Agregar fila</button></div>`;
 }
 function _tablaPanelEventos(host){
+  host.querySelectorAll("[data-xttp]").forEach(inp=>inp.addEventListener("input",()=>{
+    _tablaTitSet(inp.dataset.xttp,inp.value); renderExtras(); render(); guardarEstado();
+  }));
   host.querySelectorAll("[data-xtp]").forEach(inp=>inp.addEventListener("input",()=>{
     const p=inp.dataset.xtp.split(":"), c=+p.pop(), r=+p.pop();
     const filas=_tablaFilas(p.join(":"),true); if(!filas[r]) return;
@@ -2670,6 +2687,15 @@ function tablaFila(ruta,r,d){
   renderExtrasInputs(); renderExtras(); render(); guardarEstado();
   if(d>0) _enfocar(`[data-xt="${ruta}:${r+1}:0"]`);
 }
+document.addEventListener("input",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.xtt===undefined) return;
+  _tablaTitSet(el.dataset.xtt,el.textContent);
+  el.classList.toggle("upload-cue",!el.textContent.trim()); guardarEstado();
+},true);
+document.addEventListener("focusout",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.xtt===undefined) return;
+  setTimeout(()=>{ renderExtrasInputs(); renumerarPies(); },0);
+});
 document.addEventListener("input",e=>{
   const el=e.target; if(!el||!el.dataset||!el.dataset.xt) return;
   const p=el.dataset.xt.split(":"), c=+p.pop(), r=+p.pop();
@@ -3354,6 +3380,7 @@ function buildDocx(D, IMG, LOGOS){
   const T1=(k,d)=>T(k,d).split(NLJ).join(" ");
   let b="";
   /* ---- helper de páginas adicionales ---- */
+  const _tablaTitDocx=t=>String(t||"").trim()?String(t).split(NLJ).map(L=>DP(DR(L,{size:22,color:DX.deep}),{after:60,keep:true})).join(""):"";
   const _tablaDocx=filas=>DTBL(filas.map(f=>({cells:f.map(t=>({p:
       String(t).split(NLJ).map(L=>DP(DR(L,{size:18}),{after:0})).join("")||DP("",{after:0}),valign:"top"}))})),
     {widths:[5040,5040]})+DP("",{after:80});
@@ -3372,7 +3399,7 @@ function buildDocx(D, IMG, LOGOS){
           if(plano) s+=DP(DR(plano,{font:DX.mono,size:13,color:DX.blue,b:true,caps:true,spacing:20}),{before:60,after:30});
           if(c.items.length) s+=DP(DR(c.items.join("  ·  "),{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:16}),{after:60});
         });
-        else if(o.tipo==="tabla"&&o.filas&&o.filas.length) s+=_tablaDocx(o.filas);
+        else if(o.tipo==="tabla"&&o.filas&&o.filas.length) s+=_tablaTitDocx(o.txt)+_tablaDocx(o.filas);
         else if(o.tipo==="regla") s+=DP("",{after:80,rule:DX.deep});
         else if(o.tipo==="espacio") s+=DP("",{after:160});
       });
@@ -3381,7 +3408,7 @@ function buildDocx(D, IMG, LOGOS){
     String(e.cuerpo||"").split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean).forEach(L=>{
       s+= L.indexOf("- ")===0 ? DBULLET(L.slice(2)) : DBODY(L);
     });
-    if(e.tabla&&e.tabla.length) s+=_tablaDocx(e.tabla);
+    if(e.tabla&&e.tabla.length) s+=_tablaTitDocx(e.tablaTit)+_tablaDocx(e.tabla);
     [[e.k1,e.pie],[e.k2,e.pie2]].forEach(par=>{
       if(!par[0]) return;
       const im=addImg(par[0],e.titulo); if(im) s+=im;
@@ -3856,6 +3883,7 @@ function exportarWord(){
                pos:_zonaDeExtra(x),cuerpo:x.cuerpo||"",pie:x.pie||"",pie2:x.pie2||"",cuadros:x.cuadros||"",k1:null,k2:null};
       if(x.foto&&x.foto.uri){ e.k1="xf"+i+"a"; IMG[e.k1]=x.foto; }
       if(x.foto2&&x.foto2.uri){ e.k2="xf"+i+"b"; IMG[e.k2]=x.foto2; }
+      if(x.tipo==="tabla") e.tablaTit=x.tablaTit||"";
       if(x.tipo==="tabla") e.tabla=_tablaFilas("x:"+i).map(f=>[String(f[0]||""),String(f[1]||"")]);
       if(x.tipo==="lego") e.bloques=(x.bloques||[]).map((bk,n)=>{
         const o={tipo:bk.tipo,txt:bk.txt||"",pie:bk.pie||"",k:null};
