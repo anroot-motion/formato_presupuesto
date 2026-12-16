@@ -1,9 +1,8 @@
 -- =============================================================================
 -- Generador de Propuestas — esquema para Cloudflare D1 (SQLite)
--- Actualizado el 2026-12-15 para corresponder al Worker desplegado (acceso con
--- cuentas de Axis y bloqueo de edición). Deducido de las consultas del Worker:
--- compáralo con el de producción antes de aplicarlo allá:
---   npx wrangler d1 execute propuesta-motion --remote --command "SELECT sql FROM sqlite_master"
+-- Actualizado el 2026-12-15: coincide con la base de producción mc-propuestaenlinea-db
+-- (acceso con cuentas de Axis y bloqueo de edición). Para una base nueva:
+--   npx wrangler d1 execute mc-propuestaenlinea-db --remote --file=sql/esquema-d1.sql
 -- El contenido completo de cada documento vive en R2 (binding DOCS).
 -- =============================================================================
 
@@ -13,7 +12,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   nombre     TEXT NOT NULL,
   activo     INTEGER NOT NULL DEFAULT 1,
   creado     TEXT NOT NULL,
-  creado_por TEXT
+  creado_por TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS documentos (

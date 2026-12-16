@@ -1,8 +1,7 @@
 // Todo en Cloudflare: Worker (app + API) + D1 (usuarios, índice y bloqueos) + R2 (documentos).
-// Actualizado el 2026-12-15 para el Worker publicado (mc-propuestaenlinea). Los valores
-// marcados VERIFICAR se deducen del código: confírmalos en el panel de Cloudflare
-// (Workers & Pages → mc-propuestaenlinea → Settings → Bindings / Variables) antes de desplegar.
-// Secreto (no va aquí):  npx wrangler secret put SECRETO_SESION
+// Configuración del Worker publicado mc-propuestaenlinea (cuenta admincrm@sne.com.mx),
+// tomada de sus bindings en Cloudflare el 2026-12-15.
+// Secreto (no va aquí; ya existe en Cloudflare):  npx wrangler secret put SECRETO_SESION
 {
   "name": "mc-propuestaenlinea",
   "main": "worker.mjs",
@@ -13,21 +12,21 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "propuesta-motion", "database_id": "e00a0127-13d2-483f-9ef2-d817b46dd5fa" }
+    { "binding": "DB", "database_name": "mc-propuestaenlinea-db", "database_id": "b975c789-95eb-47dc-9eac-b3a753596903" }
   ],
   "r2_buckets": [
-    { "binding": "DOCS", "bucket_name": "propuesta-motion-docs" }
+    { "binding": "DOCS", "bucket_name": "mc-propuestaenlinea-docs" }
   ],
-  // VERIFICAR: nombre del Worker de Axis al que se conecta el login
+  // login: valida las credenciales contra el Worker de Axis
   "services": [
-    { "binding": "AXIS", "service": "VERIFICAR-worker-de-axis" }
+    { "binding": "AXIS", "service": "mc-axis" }
   ],
-  // VERIFICAR: límite de intentos de login (opcional; el Worker funciona sin él)
+  // límite de intentos de login por IP
   "ratelimits": [
-    { "name": "LIMIT_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+    { "name": "LIMIT_LOGIN", "namespace_id": "3101", "simple": { "limit": 10, "period": 60 } }
   ],
   "vars": {
-    "AXIS_BASE_URL": "VERIFICAR",
+    "AXIS_BASE_URL": "https://mc-axis.motcorp.workers.dev",
     "ADMIN_EMAILS": "admin@motioncorp.com.mx"
   }
 }
