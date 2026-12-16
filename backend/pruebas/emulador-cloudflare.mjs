@@ -59,10 +59,23 @@ const ASSETS = {
   },
 };
 
+/* ---------- AXIS (simulado) ----------
+   En producción el login valida la contraseña contra Axis. Aquí, SOLO para pruebas
+   locales, se acepta cualquier contraseña: lo que decide el acceso es que el correo
+   sea administrador (ADMIN_EMAILS) o esté dado de alta en la tabla usuarios. */
+const AXIS = {
+  async fetch(url, init) {
+    const { email } = JSON.parse(init.body || "{}");
+    const nombre = String(email || "").split("@")[0];
+    return new Response(JSON.stringify({ usuario: { email, nombre, apellido: "(local)" } }),
+      { headers: { "content-type": "application/json" } });
+  },
+};
+
 const env = {
-  DB, DOCS, ASSETS, DB_DRIVER: "d1",
+  DB, DOCS, ASSETS, AXIS, AXIS_BASE_URL: "http://axis-simulado",
+  ADMIN_EMAILS: process.env.ADMIN_EMAILS || "admin@motioncorp.com.mx",
   SECRETO_SESION: process.env.SECRETO_SESION || randomBytes(32).toString("hex"),
-  PBKDF2_ITER: process.env.PBKDF2_ITER || "100000",
 };
 
 createServer(async (req, res) => {
@@ -77,4 +90,4 @@ createServer(async (req, res) => {
   } catch (e) {
     res.writeHead(500, { "content-type": "text/plain; charset=utf-8" }); res.end("Error: " + e.message);
   }
-}).listen(PUERTO, () => console.log(`Emulador Cloudflare (D1+R2) en http://localhost:${PUERTO}  · datos: ${DATOS}`));
+}).listen(PUERTO, () => console.log(`Emulador Cloudflare (D1+R2) en http://localhost:${PUERTO}  · datos: ${DATOS}\n  Entra con ${env.ADMIN_EMAILS.split(",")[0]} y cualquier contraseña (Axis simulado).`));
