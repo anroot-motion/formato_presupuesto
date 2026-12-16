@@ -1,7 +1,10 @@
-// Todo en Cloudflare: Worker (app + API) + D1 (usuarios e indice) + R2 (documentos).
-// Pasos completos en DEPLOY-TI.md, seccion 4.
+// Todo en Cloudflare: Worker (app + API) + D1 (usuarios, índice y bloqueos) + R2 (documentos).
+// Actualizado el 2026-12-15 para el Worker publicado (mc-propuestaenlinea). Los valores
+// marcados VERIFICAR se deducen del código: confírmalos en el panel de Cloudflare
+// (Workers & Pages → mc-propuestaenlinea → Settings → Bindings / Variables) antes de desplegar.
+// Secreto (no va aquí):  npx wrangler secret put SECRETO_SESION
 {
-  "name": "formato-presupuesto",
+  "name": "mc-propuestaenlinea",
   "main": "worker.mjs",
   "compatibility_date": "2026-09-01",
   "assets": {
@@ -15,8 +18,16 @@
   "r2_buckets": [
     { "binding": "DOCS", "bucket_name": "propuesta-motion-docs" }
   ],
+  // VERIFICAR: nombre del Worker de Axis al que se conecta el login
+  "services": [
+    { "binding": "AXIS", "service": "VERIFICAR-worker-de-axis" }
+  ],
+  // VERIFICAR: límite de intentos de login (opcional; el Worker funciona sin él)
+  "ratelimits": [
+    { "name": "LIMIT_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
   "vars": {
-    "DB_DRIVER": "d1",
-    "PBKDF2_ITER": "100000"
+    "AXIS_BASE_URL": "VERIFICAR",
+    "ADMIN_EMAILS": "admin@motioncorp.com.mx"
   }
 }
