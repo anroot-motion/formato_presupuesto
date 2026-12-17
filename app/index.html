@@ -2598,7 +2598,7 @@ function renderExtras(){
     const pg=document.createElement("section");
     pg.className="pg xtra";
     pg.dataset.xid=x.id;
-    pg.dataset.hl=hlPara(x.id);
+    pg.dataset.hl=String(x.encabezado||"").trim()||hlPara(x.id); /* encabezado propio o el de la hoja anterior */
     pg.dataset.hr = x.tipo==="aplicacion"&&(x.codigo||"").trim() ? (x.codigo||"").trim() : "folio";
     let inner;
     if(x.tipo==="aplicacion"){
@@ -2632,6 +2632,8 @@ function renderExtras(){
     }
     pg.innerHTML=inner;
     armarMobiliario(pg);
+    { const hl=pg.querySelector(".phead .hl"); /* encabezado izquierdo editable en la hoja */
+      if(hl){ for(const [k,v] of Object.entries({contenteditable:"plaintext-only",spellcheck:"false","data-xf":i+"|encabezado",title:"Clic para editar este texto"})) hl.setAttribute(k,v); } }
     _registrarTxt(pg);
     cont.appendChild(pg);
   });
