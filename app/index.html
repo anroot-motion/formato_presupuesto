@@ -284,6 +284,8 @@ body[data-enlinea] #docsForm { display:none; }
 .cq-addbox:hover { background:rgba(2,140,214,.08); }
 .flash { outline:2px solid #028CD6 !important; outline-offset:1px; }
 [data-txt] { white-space:pre-line; }
+[data-xf][contenteditable]:hover { background:rgba(2,140,214,.07); cursor:text; }
+[data-xf][contenteditable]:focus { background:rgba(2,140,214,.05); outline:none; }
 [data-txt][contenteditable]:hover { background:rgba(2,140,214,.07); cursor:text; }
 [data-txt][contenteditable]:focus { background:rgba(2,140,214,.05); outline:none; }
 .foto-restaurar { position:absolute; right:6pt; bottom:6pt; padding:3pt 8pt; background:rgba(255,255,255,.92); border:1px solid rgba(2,140,214,.6); border-radius:3pt; font-family:var(--mono); font-size:7pt; letter-spacing:.08em; color:#01567F; text-transform:uppercase; cursor:pointer; z-index:4; }
@@ -2602,21 +2604,21 @@ function renderExtras(){
     if(x.tipo==="aplicacion"){
       /* geometría calcada de las páginas A-0X del anexo */
       const cue=`<div class="upload-cue xcue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8F92" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15.5 16 10 5 21"/></svg><div class="tt">Fotografía</div><div class="st">clic para subir</div></div>`;
-      inner=`<div style="position:absolute;left:50.2pt;top:83.5pt;font-family:var(--cond);font-weight:700;font-size:12.75pt;color:var(--blue);text-transform:uppercase">${esc((x.titulo||"").trim()||"APLICACIÓN EN …")}</div>
-      <span class="lblD" style="position:absolute;right:51.4pt;top:90.2pt;font-size:7.12pt">${esc((x.codigo||"").trim())}</span>
+      inner=`<div style="position:absolute;left:50.2pt;top:83.5pt;font-family:var(--cond);font-weight:700;font-size:12.75pt;color:var(--blue);text-transform:uppercase"${_xe(i,"titulo")}>${esc((x.titulo||"").trim()||"APLICACIÓN EN …")}</div>
+      <span class="lblD" style="position:absolute;right:51.4pt;top:90.2pt;font-size:7.12pt"${_xe(i,"codigo","Código")}>${esc((x.codigo||"").trim())}</span>
       <div style="position:absolute;left:50.2pt;right:50.2pt;top:105.8pt;height:.7pt;background:var(--deep)"></div>
       <div onclick="pedirFotoExtra(${i},'foto')" title="Clic para subir fotografía" style="position:absolute;left:50.6pt;right:50.6pt;top:115.9pt;height:340.3pt;border:.75pt solid var(--deep);border-radius:4.5pt;overflow:hidden;cursor:pointer;background:#fff">${x.foto?`<img src="${x.foto.uri}" style="width:100%;height:100%;object-fit:contain;display:block" alt="">`:cue}</div>
       <div style="position:absolute;left:50.6pt;right:50.6pt;top:466pt">${_appBoxesHTML(cuadrosParse(x.cuadros||""),"xtra:"+i)}</div>`;
     } else {
       inner=`<div class="xflow">
-      <div class="xtitle"><span class="t">${esc(x.titulo||"PÁGINA ADICIONAL")}</span><span class="c">${esc(x.codigo||"")}</span></div>
+      <div class="xtitle"><span class="t"${_xe(i,"titulo")}>${esc(x.titulo||"PÁGINA ADICIONAL")}</span><span class="c"${_xe(i,"codigo","Código")}>${esc(x.codigo||"")}</span></div>
       <div class="xrule"></div>`;
       if(x.tipo==="texto"||x.tipo==="mixta") inner+=_xbodyHTML(x.cuerpo);
       if(x.tipo==="foto"||x.tipo==="mixta") inner+=_xframeHTML(i,"foto",x.foto,x.pie);
       if(x.tipo==="fotos2") inner+=_xframeHTML(i,"foto",x.foto,x.pie)+_xframeHTML(i,"foto2",x.foto2,x.pie2);
       if(x.tipo==="tabla") inner+=_tablaHTML("x:"+i,_tablaFilas("x:"+i));
       if(x.tipo==="lego") (x.bloques||[]).forEach((bk,n)=>{
-        if(bk.tipo==="titulo") inner+=`<div class="xsub">${esc(bk.txt||"")}</div>`;
+        if(bk.tipo==="titulo") inner+=`<div class="xsub"${_xe(i,"lego|"+n+"|txt","TÍTULO DE SECCIÓN…")}>${esc(bk.txt||"")}</div>`;
         else if(bk.tipo==="texto") inner+=_xbodyHTML(bk.txt);
         else if(bk.tipo==="foto") inner+=_xframeHTML(i,"lego:"+n,bk.foto,bk.pie);
         else if(bk.tipo==="cuadro") inner+=`<div style="flex:none">${_appBoxesHTML(cuadrosParse(bk.txt||""),"lego:"+i+":"+n)}</div>`;
@@ -2637,6 +2639,27 @@ function renderExtras(){
   aplicarOrden();
   renumerarPies();
 }
+
+/* títulos, códigos y títulos de sección de las páginas adicionales: editables en la hoja.
+   data-xf="<página>|<campo>" o "<página>|lego|<bloque>|txt"; se sincroniza con el panel */
+const _xe=(i,k,ph)=>_ce(`data-xf="${i}|${k}" title="Clic para editar este texto"`+(ph?` data-ph="${ph}"`:""));
+document.addEventListener("input",e=>{
+  const el=e.target; if(!el||!el.dataset||!el.dataset.xf) return;
+  const p=el.dataset.xf.split("|"), x=(S.extras||[])[+p[0]]; if(!x) return;
+  const v=el.textContent.split(String.fromCharCode(10)).join(" ").trim();
+  let sel;
+  if(p[1]==="lego"){ const bk=(x.bloques||[])[+p[2]]; if(!bk) return; bk[p[3]]=v; sel=`#extrasInputs [data-lego="${p[0]}:${p[2]}:${p[3]}"]`; }
+  else { x[p[1]]=v; sel=`#extrasInputs [data-x="${p[0]}:${p[1]}"]`; }
+  const inp=document.querySelector(sel); if(inp) inp.value=v;
+  guardarEstado();
+},true);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target&&e.target.dataset&&e.target.dataset.xf){ e.preventDefault(); e.target.blur(); }
+},true);
+document.addEventListener("focusout",e=>{
+  const el=e.target; if(!el||!el.dataset||!el.dataset.xf) return;
+  setTimeout(()=>{ const a=document.activeElement; if(a&&a.dataset&&a.dataset.xf) return; renderExtras(); render(); },0);
+});
 
 /* ---------- tabla de dos columnas (página "Tabla" y bloque LEGO) ----------
    Ruta: "x:<página>" → S.extras[i].tabla · "lego:<página>:<bloque>" → bloque.filas
