@@ -2444,7 +2444,7 @@ const XHL={apps:"ANEXO — APLICACIONES DEL SISTEMA",firmas:"SNE — SISTEMAS NE
 
 function agregarPagina(){
   if(!Array.isArray(S.extras)) S.extras=[];
-  if(S.extras.length>=25){ alert("Máximo 25 páginas adicionales."); return; }
+  if(S.extras.length>=50){ alert("Máximo 50 páginas adicionales."); return; }
   const tipo=document.getElementById("xtpl").value;
   const id="e"+Math.random().toString(36).slice(2,9);
   S.extras.push({tipo,id,titulo:"",codigo:"",cuerpo:"",pie:"",pie2:"",cuadros:"",bloques:[],pos:"",foto:null,foto2:null,
