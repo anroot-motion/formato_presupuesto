@@ -1331,7 +1331,7 @@ const DEFAULTS = {
   numValores:3,
   anexos:null, /* null = lista del formato; si se edita, arreglo de textos */
   entregables:null, /* null = lista del formato; si se edita, arreglo de textos */
-  tamTitulo:"N", tamSec:"N", /* tamaño de letra: N normal · M mediano · C chico */
+  tamTitulo:"N", tamSec:"N", /* tamaño de letra: N normal · M mediano · C chico · X extra chico */
   orden:null,
   capturaEn:"mxn",
   notasInv:"",
@@ -2493,9 +2493,9 @@ function ajustarCifras(){
   });
 }
 /* ---------- tamaño de letra de los títulos y portada que se acomoda sola ---------- */
-const TAM_NOMBRES={C:"Chico",M:"Mediano",N:"Normal"};
-const TAM_COV={N:39,M:32,C:26}, TAM_COV_MIN=20;   // pt
-const TAM_SEC={N:1,M:12.5/13.5,C:11.5/13.5};       // proporción sobre el tamaño del formato
+const TAM_NOMBRES={X:"Extra chico",C:"Chico",M:"Mediano",N:"Normal"};
+const TAM_COV={N:39,M:32,C:26,X:22}, TAM_COV_MIN=20;   // pt
+const TAM_SEC={N:1,M:12.5/13.5,C:11.5/13.5,X:10.5/13.5};       // proporción sobre el tamaño del formato
 function _tamCov(){ return TAM_COV[S.tamTitulo]||TAM_COV.N; }
 function _tamSec(){ return TAM_SEC[S.tamSec]||1; }
 let _covReal=39;
@@ -2540,7 +2540,7 @@ function pintarTamBar(){
   const cov=_tamEl.id==="covH1", act=(cov?S.tamTitulo:S.tamSec)||"N";
   const nota=!cov?"Todos los títulos de sección":(_covReal<_tamCov()?"Ajustado a "+_covReal+" pt para que quepa":"Tamaño del título");
   _tamBar.setAttribute("aria-label","Tamaño de letra: "+nota);
-  _tamBar.innerHTML=`<span>${nota}</span>`+["C","M","N"].map(t=>
+  _tamBar.innerHTML=`<span>${nota}</span>`+["X","C","M","N"].map(t=>
     `<button type="button" data-t="${t}" aria-pressed="${t===act}">${TAM_NOMBRES[t]}</button>`).join("");
   _tamBar.classList.add("on");
   const r=_tamEl.getBoundingClientRect(), bh=_tamBar.offsetHeight, bw=_tamBar.offsetWidth;
