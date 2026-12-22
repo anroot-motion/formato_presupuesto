@@ -155,8 +155,9 @@ body[data-enlinea] #docsForm { display:none; }
 .mk-br.mk-h { right:22.5pt; bottom:22.5pt; } .mk-br.mk-v { right:22.5pt; bottom:22.5pt; }
 .phead { position:absolute; left:50.2pt; right:50.2pt; top:50.4pt; height:8.4pt; }
 .phead .sq { position:absolute; left:0; top:2pt; width:4.5pt; height:4.5pt; background:var(--accent); }
-.phead .hl { position:absolute; left:10.6pt; top:0; font-family:var(--mono); font-size:7.12pt; line-height:8.4pt; letter-spacing:.15em; color:var(--deep); text-transform:uppercase; white-space:nowrap; }
-.phead .hr { position:absolute; right:0; top:0; font-family:var(--mono); font-size:7.12pt; line-height:8.4pt; letter-spacing:.15em; color:var(--deep); text-transform:uppercase; white-space:nowrap; }
+.phead { display:flex; justify-content:space-between; gap:8pt; }
+.phead .hl { flex:0 1 auto; min-width:0; margin-left:10.6pt; overflow:hidden; text-overflow:ellipsis; padding:2pt 0; margin-top:-2pt; height:12.4pt; font-family:var(--mono); font-size:7.12pt; line-height:8.4pt; letter-spacing:.15em; color:var(--deep); text-transform:uppercase; white-space:nowrap; }
+.phead .hr { flex:none; max-width:75%; overflow:hidden; text-overflow:ellipsis; padding:2pt 0; margin-top:-2pt; height:12.4pt; font-family:var(--mono); font-size:7.12pt; line-height:8.4pt; letter-spacing:.15em; color:var(--deep); text-transform:uppercase; white-space:nowrap; }
 .rule1 { position:absolute; left:50.2pt; right:50.2pt; top:64.5pt; height:.7pt; background:var(--deep); }
 .rule2 { display:none; }
 .pfoot { position:absolute; left:50.2pt; right:50.2pt; top:711.8pt; height:30pt; background:var(--blue); border-radius:5pt; }
@@ -178,8 +179,15 @@ body[data-enlinea] #docsForm { display:none; }
 .secH .n { font-family:var(--mono); font-size:9pt; letter-spacing:.33em; color:var(--blue); white-space:nowrap; }
 /* portada: columna que se recorre; llega hasta antes del pie de página */
 #covFlow { position:absolute; left:50.2pt; right:50.2pt; top:133pt; height:570pt; display:flex; flex-direction:column; }
-#covFlow > * { flex:none; }
-#covFlow > .cvsp { flex:0 1 auto; }
+#covFlow > *, .flujo > * { flex:none; }
+#covFlow > .cvsp, .flujo > .cvsp { flex:0 1 auto; }
+.flujo { position:absolute; left:50.2pt; right:50.2pt; top:94.8pt; bottom:88pt; display:flex; flex-direction:column; }
+.valbox { margin-top:8.9pt; background:#fff; border:.75pt solid var(--deep); }
+.valrow { display:grid; grid-template-columns:127.6pt 1fr; min-height:46.5pt; }
+.valrow + .valrow { border-top:.7pt solid var(--line); }
+.valrow > * { min-width:0; overflow-wrap:anywhere; }
+.valrow .lbl { font-size:7.12pt; line-height:9.8pt; padding:7.5pt 6pt 6pt 11.2pt; border-right:.75pt solid var(--line); }
+.valtxt { font-size:10.12pt; line-height:16.5pt; padding:6.9pt 12pt 5.5pt 11.2pt; color:var(--deep); text-align:justify; }
 #covH1 { font-family:var(--cond); font-weight:700; font-size:39pt; line-height:.941; color:var(--blue); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
 .cvrow { display:flow-root; position:relative; min-height:33.1pt; padding:0 10pt 5pt 155.3pt; overflow-wrap:anywhere; }
 .cvrow + .cvrow { border-top:.7pt solid var(--line); }
@@ -192,6 +200,7 @@ body[data-enlinea] #docsForm { display:none; }
 #tamBar button[aria-pressed="true"] { background:#028CD6; border-color:#028CD6; color:#fff; }
 @media print { #tamBar { display:none !important; } }
 .secH .t { font-family:var(--cond); font-weight:700; font-size:calc(13.5pt*var(--kSec,1)); line-height:15.5pt; color:var(--blue); text-transform:uppercase; letter-spacing:.01em; }
+.phead .hl, .phead .hr, .phead .hr * { white-space:nowrap !important; }
 .divider { height:.7pt; background:var(--deep); }
 .body105 { font-size:10.5pt; line-height:17.25pt; color:var(--deep); }
 /* texto corrido justificado (etiquetas y títulos quedan a la izquierda) */
@@ -715,7 +724,8 @@ ECONÓMICA</h1>
 
 <!-- ============================== PÁGINA 2 — ÍNDICE / RESUMEN / OBJETIVO ============================== -->
 <section class="pg" data-hl="SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS" data-hr="folio" data-r2="1">
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:94.8pt">
+  <div id="pg2flow" class="flujo">
+  <div>
     <div class="secH"><span class="n">00</span><span class="t">Índice</span></div>
     <div style="margin-top:15pt;display:grid;grid-template-columns:1fr 1fr;column-gap:27pt;row-gap:0">
       <div style="display:flex;align-items:baseline;padding:8.4pt 0 6pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:8.25pt;width:33pt;flex:none">01</span><span style="font-size:10.12pt;color:var(--deep)" data-txt="idx1">Resumen ejecutivo</span></div>
@@ -733,22 +743,32 @@ ECONÓMICA</h1>
       <div style="display:flex;align-items:baseline;padding:8.4pt 0 6pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:8.25pt;width:33pt;flex:none">B</span><span style="font-size:10.12pt;color:var(--deep)" data-txt="idx13">Anexos técnicos AC-3000</span></div>
     </div>
   </div>
-  <div class="divider" style="position:absolute;left:50.2pt;right:50.2pt;top:358.5pt"></div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:368.6pt">
+  <div class="cvsp" style="flex-basis:35.8pt;min-height:9pt"></div>
+  <div class="divider"></div>
+  <div style="margin-top:9.4pt">
     <div class="secH"><span class="n">01</span><span class="t">Resumen ejecutivo</span></div>
-    <p class="body105" data-txt="resumen" style="margin-top:9.5pt">Esta propuesta presenta una solución integral orientada a elevar la eficiencia de la logística intrahospitalaria mediante procesos más ordenados, información disponible para la toma de decisiones y una estructura presupuestal clara. El enfoque combina funcionalidad, escalabilidad y control operativo, permitiendo al cliente visualizar no solo el costo de inversión, sino también el valor estratégico de implementar una solución diseñada para ambientes hospitalarios dinámicos.</p>
+    <p class="body105" data-txt="resumen" style="margin-top:9.5pt;min-height:86.25pt">Esta propuesta presenta una solución integral orientada a elevar la eficiencia de la logística intrahospitalaria mediante procesos más ordenados, información disponible para la toma de decisiones y una estructura presupuestal clara. El enfoque combina funcionalidad, escalabilidad y control operativo, permitiendo al cliente visualizar no solo el costo de inversión, sino también el valor estratégico de implementar una solución diseñada para ambientes hospitalarios dinámicos.</p>
   </div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:496.5pt;height:72.7pt;background:#fff;border:.75pt solid var(--deep);border-top-width:.7pt;display:grid;grid-template-columns:1fr 1fr 1fr 1fr">
-    <div style="padding:9.5pt 8pt 0 11.2pt"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">01</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil1">DIAGNÓSTICO CLARO</div></div>
-    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 0 11.2pt"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">02</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil2">SOLUCIÓN ESTRUCTURADA</div></div>
-    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 0 11.2pt"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">03</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil3">IMPLEMENTACIÓN CONTROLADA</div></div>
-    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 0 11.2pt"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">04</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil4">OPERACIÓN MEDIBLE</div></div>
+  <div class="cvsp" style="flex-basis:16.6pt;min-height:9pt"></div>
+  <div style="min-height:72.7pt;background:#fff;border:.75pt solid var(--deep);border-top-width:.7pt;display:grid;grid-template-columns:1fr 1fr 1fr 1fr">
+    <div style="padding:9.5pt 8pt 8pt 11.2pt;min-width:0;overflow-wrap:anywhere"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">01</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil1">DIAGNÓSTICO CLARO</div></div>
+    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 8pt 11.2pt;min-width:0;overflow-wrap:anywhere"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">02</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil2">SOLUCIÓN ESTRUCTURADA</div></div>
+    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 8pt 11.2pt;min-width:0;overflow-wrap:anywhere"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">03</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil3">IMPLEMENTACIÓN CONTROLADA</div></div>
+    <div style="border-left:.75pt solid var(--deep);padding:9.5pt 8pt 8pt 11.2pt;min-width:0;overflow-wrap:anywhere"><div style="font-family:var(--cond);font-weight:700;font-size:19.5pt;color:var(--blue)">04</div><div class="lblD" style="margin-top:6pt;font-size:7.5pt;line-height:10.5pt;letter-spacing:.13em" data-txt="pil4">OPERACIÓN MEDIBLE</div></div>
   </div>
-  <div class="divider" style="position:absolute;left:50.2pt;right:50.2pt;top:589.5pt"></div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:599.6pt">
+  <div id="pg2resto">
+  <div id="pg2sep" class="divider" style="margin:20.3pt 0 9.4pt"></div>
+  <div>
     <div class="secH"><span class="n">02</span><span class="t">Objetivo</span></div>
     <p class="body105" data-txt="objetivo" style="margin-top:9.5pt">Definir con precisión el alcance, inversión y condiciones de implementación para que el cliente cuente con una visión ejecutiva, técnica y financiera de la solución. La propuesta está diseñada para facilitar aprobación interna, comparación de alternativas y planeación presupuestal con información clara, profesional y lista para presentarse ante equipos directivos.</p>
   </div>
+  </div>
+  </div>
+</section>
+
+<!-- ====== PÁGINA 2b — continuación automática (solo si el resumen y el objetivo no caben) ====== -->
+<section class="pg" id="pg2b" data-hl="SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS" data-hr="folio" data-r2="1" style="display:none">
+  <div id="pg2bflow" style="position:absolute;left:50.2pt;right:50.2pt;top:94.8pt;bottom:88pt"></div>
 </section>
 
 <!-- ============================== PÁGINA 3 — VALOR / ALCANCE / ENTREGABLES ============================== -->
@@ -756,16 +776,10 @@ ECONÓMICA</h1>
   <div id="pg3flow" style="position:absolute;left:50.2pt;right:50.2pt;top:94.8pt;bottom:88pt">
 
     <div class="secH"><span class="n">—</span><span class="t">Propuesta de valor</span></div>
-    <div style="position:relative;height:141pt;margin-top:8.9pt;background:#fff;border:.75pt solid var(--deep)">
-      <div style="position:absolute;left:127.6pt;top:0;bottom:0;width:.75pt;background:var(--line)"></div>
-      <div style="position:absolute;left:0;right:0;top:46.6pt;height:.7pt;background:var(--line)"></div>
-      <div style="position:absolute;left:0;right:0;top:93.4pt;height:.7pt;background:var(--line)"></div>
-      <div style="position:absolute;left:11.2pt;top:7.5pt;width:110pt" class="lbl"><span style="font-size:7.12pt;line-height:9.8pt;display:block" data-txt="val1l">VALOR ESTRATÉGICO</span></div>
-      <div style="position:absolute;left:138.8pt;right:12pt;top:7.3pt;font-size:10.12pt;line-height:16.5pt;color:var(--deep);text-align:justify" data-txt="val1t">Transformar la logística intrahospitalaria en un proceso más visible, controlado y alineado a estándares operativos modernos.</div>
-      <div style="position:absolute;left:11.2pt;top:54pt;width:110pt" class="lbl"><span style="font-size:7.12pt;line-height:9.8pt;display:block" data-txt="val2l">VALOR OPERATIVO</span></div>
-      <div style="position:absolute;left:138.8pt;right:12pt;top:53.8pt;font-size:10.12pt;line-height:16.5pt;color:var(--deep);text-align:justify" data-txt="val2t">Reducir tiempos de búsqueda, mejorar la coordinación entre áreas y facilitar el seguimiento de insumos, equipos o materiales críticos.</div>
-      <div style="position:absolute;left:11.2pt;top:100.7pt;width:110pt" class="lbl"><span style="font-size:7.12pt;line-height:9.8pt;display:block" data-txt="val3l">VALOR FINANCIERO</span></div>
-      <div style="position:absolute;left:138.8pt;right:12pt;top:100.5pt;font-size:10.12pt;line-height:16.5pt;color:var(--deep);text-align:justify" data-txt="val3t">Ofrecer una inversión estructurada por partidas, con claridad de costos, alcances, entregables y condiciones comerciales.</div>
+    <div class="valbox">
+      <div class="valrow"><div class="lbl" data-txt="val1l">VALOR ESTRATÉGICO</div><div class="valtxt" data-txt="val1t">Transformar la logística intrahospitalaria en un proceso más visible, controlado y alineado a estándares operativos modernos.</div></div>
+      <div class="valrow"><div class="lbl" data-txt="val2l">VALOR OPERATIVO</div><div class="valtxt" data-txt="val2t">Reducir tiempos de búsqueda, mejorar la coordinación entre áreas y facilitar el seguimiento de insumos, equipos o materiales críticos.</div></div>
+      <div class="valrow"><div class="lbl" data-txt="val3l">VALOR FINANCIERO</div><div class="valtxt" data-txt="val3t">Ofrecer una inversión estructurada por partidas, con claridad de costos, alcances, entregables y condiciones comerciales.</div></div>
     </div>
 
     <div class="divider" style="margin-top:16.6pt"></div>
@@ -1323,7 +1337,7 @@ function armarMobiliario(pg){
   pg.append(head);
   const r1=document.createElement("div"); r1.className="rule1"; pg.append(r1);
   /* segunda línea bajo el encabezado (data-r2): eliminada del diseño; queda solo la primera */
-  if(pg.id!=="pg3b"&&pg.id!=="pg5b"){
+  if(pg.id!=="pg2b"&&pg.id!=="pg3b"&&pg.id!=="pg5b"){
     const ctl=document.createElement("div"); ctl.className="upload-cue pgctl";
     ctl.innerHTML=`<button title="Subir esta página" onclick="pgMover(this,-1)">↑</button>`+
       `<button title="Bajar esta página" onclick="pgMover(this,1)">↓</button>`+
@@ -1343,7 +1357,7 @@ const XPAG_NOMBRES=["Portada","Índice · Resumen · Objetivo","Valor · Alcance
 "A—07 Banco de Sangre","Portada — Anexos técnicos","4.1 Memoria descriptiva",
 "Características 1/3","Características 2/3","Características 3/3",
 "Catálogo 1/3","Catálogo 2/3","Catálogo 3/3","4.3 Certificaciones"];
-const XPAGS=[...document.querySelectorAll(".pg")].filter(pg=>pg.id!=="pg3b"&&pg.id!=="pg5b");
+const XPAGS=[...document.querySelectorAll(".pg")].filter(pg=>pg.id!=="pg2b"&&pg.id!=="pg3b"&&pg.id!=="pg5b");
 XPAGS.forEach((pg,i)=>{ pg.dataset.aid="b"+i; });
 /* encabezados de página editables: el izquierdo cuando no es el nombre de la línea
    (ese lo gobierna la línea de negocio) y el derecho cuando no es el folio. Las hojas
@@ -1393,6 +1407,7 @@ function aplicarOrden(){
     const el=document.querySelector('.pg[data-aid="'+tk+'"]')||document.querySelector('.pg[data-xid="'+tk+'"]');
     if(!el) return;
     cont.appendChild(el);
+    if(tk==="b1"){ const c=document.getElementById("pg2b"); if(c) cont.appendChild(c); }
     if(tk==="b2"){ const c=document.getElementById("pg3b"); if(c) cont.appendChild(c); }
     if(tk==="b4"){ const c=document.getElementById("pg5b"); if(c) cont.appendChild(c); }
     if(oc.includes(tk)){
@@ -2225,6 +2240,8 @@ function render(){
   ajustarCifras();
   paginarFeat();
   paginarCat();
+  recortarFolios();
+  paginarPg2();
   paginarPg3();
   paginarPg5();
   avisarDesborde();
@@ -2272,6 +2289,45 @@ function renumerarPies(){
   vis.forEach((p,i)=>{ const fp=p.querySelector(".pfoot .fp");
     if(fp) fp.textContent=String(i+1).padStart(2,"0")+" / "+String(vis.length).padStart(2,"0"); });
 }
+/* El folio del encabezado va en un renglón: si es largo se recorta con «…» (completo solo en la portada).
+   Se recorta el texto, no solo la vista, para que PowerPoint salga igual. La fuente es monoespaciada:
+   cada carácter mide .75 em de 7.12 pt, así que se calcula sin medir cada hoja. */
+function _folioCorto(max){
+  const f=(S.folio||"").trim().replace(/\s+/g," ")||"[FOLIO]";
+  return f.length>max ? f.slice(0,Math.max(1,max-1)).trimEnd()+"…" : f;
+}
+function recortarFolios(){
+  const CH=7.12*.75, fol=(S.folio||"").trim();
+  document.querySelectorAll('.phead [data-bind="folioHdr"]').forEach(el=>{
+    const ph=el.closest(".phead"), n=q=>(ph.querySelector(q)?.textContent||"").length;
+    const cabe=Math.floor((511.6-10.6-10)/CH)-n(".hl")-n('[data-txt="hrPre"]')-n('[data-txt="hrVer"]')-2;
+    const t=_folioCorto(Math.max(12,cabe));
+    if(el.textContent!==t) el.textContent=t;
+    if(fol&&t!==fol) el.title=fol; else el.removeAttribute("title");
+  });
+}
+/* Si el resumen crece y Objetivo ya no cabe, pasa a una hoja nueva. */
+function paginarPg2(){
+  const flow=document.getElementById("pg2flow"), resto=document.getElementById("pg2resto"),
+        pg2b=document.getElementById("pg2b"), sep=document.getElementById("pg2sep");
+  if(!flow||!resto||!pg2b) return;
+  if(resto.parentElement!==flow) flow.appendChild(resto);
+  pg2b.style.display="none"; sep.style.display=""; sep.style.marginTop="20.3pt";
+  if(flow.scrollHeight-flow.clientHeight>1) sep.style.marginTop="9pt"; // cerrar el blanco antes de abrir otra hoja
+  if(flow.scrollHeight-flow.clientHeight>1){
+    document.getElementById("pg2bflow").appendChild(resto);
+    pg2b.style.display=""; sep.style.display="none";
+  }
+}
+/* al terminar de escribir en estas hojas se vuelven a repartir (moverlas antes quitaría el cursor) */
+document.addEventListener("focusout",e=>{
+  if(!e.target.closest||!e.target.closest("#pg2flow,#pg2bflow,#pg3flow,#pg3bflow")) return;
+  setTimeout(()=>{
+    const f=document.activeElement;
+    if(f&&f.closest&&f.closest("#pg2flow,#pg2bflow,#pg3flow,#pg3bflow")) return;
+    paginarPg2(); paginarPg3(); renumerarPies(); avisarDesborde();
+  },0);
+});
 /* Si el alcance ya no cabe, Entregables pasa a una hoja nueva. */
 function paginarPg3(){
   const flow=document.getElementById("pg3flow"), resto=document.getElementById("pg3resto"),
@@ -2433,6 +2489,14 @@ function avisarDesborde(){
     if(sobra4>1) a4.innerHTML="<b>Inversión / Notas especiales:</b> el bloque invade el cronograma por "+
       Math.ceil(sobra4/1.333)+" pt. Acorta las notas o reduce partidas.";
   }
+  const f2=["pg2flow","pg2bflow"].map(i=>document.getElementById(i)).filter(Boolean);
+  const sobra2=Math.max(0,...f2.map(x=>x.scrollHeight-x.clientHeight));
+  let a2=document.getElementById("avisoPg2");
+  if(!a2){ a2=document.createElement("div"); a2.id="avisoPg2"; a2.style.cssText=a4.style.cssText;
+    (document.getElementById("panelScroll")||document.getElementById("panel")).appendChild(a2); }
+  a2.style.display = sobra2>1 ? "block" : "none";
+  if(sobra2>1) a2.innerHTML="<b>Resumen ejecutivo / Objetivo:</b> el texto excede la hoja por "+
+    Math.ceil(sobra2/1.333)+" pt. Acorta el texto.";
   const f3=document.getElementById("pg3flow");
   const sobra3 = f3 ? f3.scrollHeight - f3.clientHeight : 0;
   let a3=document.getElementById("avisoPg3");
@@ -3863,7 +3927,7 @@ function buildDocx(D, IMG, LOGOS){
       {valign:"center",p:DP(hdrLogo||DR("MOTION CORP",{font:DX.disp,size:22,color:DX.blue,b:true}),{after:0})},
       {valign:"center",p:DP([
          DR(D.lineaNombre||"SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS",{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24}),
-         DR("\n"+T("hrPre","PRESUPUESTO")+" "+(D.folio||"[FOLIO]")+" "+T("hrVer","· V2 — 2026"),{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24})
+         DR("\n"+T("hrPre","PRESUPUESTO")+" "+_folioCorto(40)+" "+T("hrVer","· V2 — 2026"),{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24})
        ],{align:"right",after:0,line:240})}]}],
       {widths:[4200,5880],noBorder:true})+
     DP("",{after:0,rule:DX.deep})+
