@@ -1215,10 +1215,10 @@ ESTIMADA</span>
 /* tablas-índice de portadas de anexo (aplicaciones, anexos técnicos): filas agregables */
 .idxg { background:#fff; border:.75pt solid var(--deep); border-top-width:.7pt; display:grid; }
 .idxg .ic { display:flex; align-items:center; position:relative; min-width:0; }
-.idxg.apps { grid-template-columns:1fr 1fr; grid-auto-rows:40.7pt; }
-.idxg.apps .ic { gap:10pt; padding-left:11.2pt; padding-right:22pt; }
+.idxg.apps { grid-template-columns:1fr 1fr; grid-auto-rows:minmax(40.7pt,auto); } /* la fila crece con su texto */
+.idxg.apps .ic { gap:10pt; padding:4pt 22pt 4pt 11.2pt; }
 .idxg.apps .icod { font-size:7.12pt; flex:none; }
-.idxg.apps .itxt { font-family:var(--cond); font-weight:700; font-size:9.75pt; color:var(--deep); text-transform:uppercase; }
+.idxg.apps .itxt { font-family:var(--cond); font-weight:700; font-size:9.75pt; color:var(--deep); text-transform:uppercase; min-width:0; overflow-wrap:anywhere; }
 .idxg.tec { grid-template-columns:1fr; grid-auto-rows:41.5pt; }
 .idxg.tec .icod { font-size:7.12pt; flex:none; padding-left:11.2pt; width:66pt; align-self:stretch; display:flex; align-items:center; border-right:.7pt solid var(--deep); }
 .idxg.tec .itxt { font-family:var(--cond); font-weight:700; font-size:10.5pt; color:var(--deep); text-transform:uppercase; padding-left:11.2pt; padding-right:22pt; }
