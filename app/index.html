@@ -210,6 +210,11 @@ body[data-enlinea] #docsForm { display:none; }
 @media print { #tamBar { display:none !important; } }
 .secH .t { font-family:var(--cond); font-weight:700; font-size:calc(13.5pt*var(--kSec,1)); line-height:15.5pt; color:var(--blue); text-transform:uppercase; letter-spacing:.01em; }
 .phead .hl, .phead .hr, .phead .hr * { white-space:nowrap !important; }
+/* folio largo: baja a su propio renglón y el encabezado crece hacia arriba (no mueve el contenido) */
+.phead.larga { display:block; top:auto; bottom:733.2pt; height:auto; }
+.phead.larga .hl, .phead.larga .hr { display:block; height:auto; margin-top:0; padding:0; line-height:9.6pt; }
+.phead.larga .hr { max-width:none; overflow:visible; text-align:right; text-wrap:balance; }
+.phead.larga .hr, .phead.larga .hr * { white-space:normal !important; }
 .divider { height:.7pt; background:var(--deep); }
 .body105 { font-size:10.5pt; line-height:17.25pt; color:var(--deep); }
 /* texto corrido justificado (etiquetas y títulos quedan a la izquierda) */
@@ -2245,7 +2250,7 @@ function render(){
   ajustarCifras();
   paginarFeat();
   paginarCat();
-  recortarFolios();
+  acomodarEncabezados();
   paginarPg2();
   paginarPg3();
   paginarPg5();
@@ -2294,21 +2299,20 @@ function renumerarPies(){
   vis.forEach((p,i)=>{ const fp=p.querySelector(".pfoot .fp");
     if(fp) fp.textContent=String(i+1).padStart(2,"0")+" / "+String(vis.length).padStart(2,"0"); });
 }
-/* El folio del encabezado va en un renglón: si es largo se recorta con «…» (completo solo en la portada).
-   Se recorta el texto, no solo la vista, para que PowerPoint salga igual. La fuente es monoespaciada:
-   cada carácter mide .75 em de 7.12 pt, así que se calcula sin medir cada hoja. */
+/* Encabezado: si el folio no cabe junto al nombre de la línea o del anexo, baja a su propio renglón
+   (hasta dos). La fuente es monoespaciada: cada carácter mide .75 em de 7.12 pt, así que se calcula
+   sin medir cada hoja. Solo un folio desmedido se recorta con «…» (el texto, para que PowerPoint salga igual). */
+const FOLIO_MAX=150;
 function _folioCorto(max){
   const f=(S.folio||"").trim().replace(/\s+/g," ")||"[FOLIO]";
   return f.length>max ? f.slice(0,Math.max(1,max-1)).trimEnd()+"…" : f;
 }
-function recortarFolios(){
-  const CH=7.12*.75, fol=(S.folio||"").trim();
+function acomodarEncabezados(){
+  const CAB=Math.floor((511.6-10.6-10)/(7.12*.75)), t=_folioCorto(FOLIO_MAX);
   document.querySelectorAll('.phead [data-bind="folioHdr"]').forEach(el=>{
     const ph=el.closest(".phead"), n=q=>(ph.querySelector(q)?.textContent||"").length;
-    const cabe=Math.floor((511.6-10.6-10)/CH)-n(".hl")-n('[data-txt="hrPre"]')-n('[data-txt="hrVer"]')-2;
-    const t=_folioCorto(Math.max(12,cabe));
     if(el.textContent!==t) el.textContent=t;
-    if(fol&&t!==fol) el.title=fol; else el.removeAttribute("title");
+    ph.classList.toggle("larga", n(".hl")+n('[data-txt="hrPre"]')+t.length+n('[data-txt="hrVer"]')+2>CAB);
   });
 }
 /* Si el resumen crece y Objetivo ya no cabe, pasa a una hoja nueva. */
@@ -3977,7 +3981,7 @@ function buildDocx(D, IMG, LOGOS){
       {valign:"center",p:DP(hdrLogo||DR("MOTION CORP",{font:DX.disp,size:22,color:DX.blue,b:true}),{after:0})},
       {valign:"center",p:DP([
          DR(D.lineaNombre||"SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS",{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24}),
-         DR("\n"+T("hrPre","PRESUPUESTO")+" "+_folioCorto(40)+" "+T("hrVer","· V2 — 2026"),{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24})
+         DR("\n"+T("hrPre","PRESUPUESTO")+" "+_folioCorto(FOLIO_MAX)+" "+T("hrVer","· V2 — 2026"),{font:DX.mono,size:13,color:DX.deep,caps:true,spacing:24})
        ],{align:"right",after:0,line:240})}]}],
       {widths:[4200,5880],noBorder:true})+
     DP("",{after:0,rule:DX.deep})+
