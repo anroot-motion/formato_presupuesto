@@ -187,6 +187,15 @@ body[data-enlinea] #docsForm { display:none; }
 .valrow + .valrow { border-top:.7pt solid var(--line); }
 .valrow > * { min-width:0; overflow-wrap:anywhere; }
 .valrow .lbl { font-size:7.12pt; line-height:9.8pt; padding:7.5pt 6pt 6pt 11.2pt; border-right:.75pt solid var(--line); }
+.entrow { position:relative; display:flex; gap:7.6pt; padding:7pt 20pt 6.5pt 0; }
+.entrow + .entrow { border-top:.75pt solid var(--line); }
+.entrow .lbl { font-size:9pt; flex:none; }
+#entLista { position:relative; }
+.entadd { position:absolute; right:0; top:-23pt; margin:0; } /* junto al título: no ocupa renglón en la hoja */
+.enttxt { flex:1; min-width:0; overflow-wrap:anywhere; font-size:10.5pt; font-weight:600; color:var(--deep); }
+.enttxt:hover { background:rgba(2,140,214,.07); cursor:text; }
+.enttxt:focus { background:rgba(2,140,214,.05); outline:none; }
+.entrow:hover .ixdel, .entrow:focus-within .ixdel { display:block; }
 .valtxt { font-size:10.12pt; line-height:16.5pt; padding:6.9pt 12pt 5.5pt 11.2pt; color:var(--deep); text-align:justify; }
 #covH1 { font-family:var(--cond); font-weight:700; font-size:39pt; line-height:.941; color:var(--blue); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
 .cvrow { display:flow-root; position:relative; min-height:33.1pt; padding:0 10pt 5pt 155.3pt; overflow-wrap:anywhere; }
@@ -814,13 +823,7 @@ ECONÓMICA</h1>
 
     <div id="pg3resto">
     <div class="secH" style="margin-top:26.6pt"><span class="n">04</span><span class="t">Entregables</span></div>
-    <div style="margin-top:8pt">
-      <div style="display:flex;gap:7.6pt;padding:7pt 0 6.5pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;font-weight:600;color:var(--deep)" data-txt="ent1">Propuesta técnica y económica ejecutiva.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:7pt 0 6.5pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;font-weight:600;color:var(--deep)" data-txt="ent2">Catálogo de conceptos.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:7pt 0 6.5pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;font-weight:600;color:var(--deep)" data-txt="ent3">Cronograma ruta de implementación por fases para controlar tiempos y responsables.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:7pt 0 6.5pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;font-weight:600;color:var(--deep)" data-txt="ent4">Condiciones comerciales.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:7pt 0 6.5pt"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;font-weight:600;color:var(--deep)" data-txt="ent5">Formato de aceptación.</span></div>
-    </div>
+    <div id="entLista" style="margin-top:8pt"></div>
     </div><!-- /pg3resto -->
   </div>
 </section>
@@ -1308,6 +1311,7 @@ const DEFAULTS = {
   ocultas:[],
   textos:{},
   numValores:3,
+  entregables:null, /* null = lista del formato; si se edita, arreglo de textos */
   tamTitulo:"N", tamSec:"N", /* tamaño de letra: N normal · M mediano · C chico */
   orden:null,
   capturaEn:"mxn",
@@ -2132,6 +2136,7 @@ const coverPg = document.querySelector(".pg");
 function render(){
   renderAppBoxes();
   renderIndices();
+  renderEntregables();
   renderFirmantes();
   renderValoresPortada();
   aplicarOcultas();
@@ -2498,15 +2503,16 @@ function avisarDesborde(){
   if(sobra2>1) a2.innerHTML="<b>Resumen ejecutivo / Objetivo:</b> el texto excede la hoja por "+
     Math.ceil(sobra2/1.333)+" pt. Acorta el texto.";
   const f3=document.getElementById("pg3flow");
-  const sobra3 = f3 ? f3.scrollHeight - f3.clientHeight : 0;
+  const f3b=document.getElementById("pg3bflow");
+  const sobra3 = Math.max(0,...[f3,f3b].filter(Boolean).map(x=>x.scrollHeight-x.clientHeight));
   let a3=document.getElementById("avisoPg3");
   if(!a3){ a3=document.createElement("div"); a3.id="avisoPg3";
     a3.style.cssText="margin:10px 14px;padding:9px 12px;border:1.5px solid #AB141C;border-radius:2px;"+
       "background:#fff;color:#AB141C;font-size:11.5px;line-height:1.45;display:none";
     (document.getElementById("panelScroll")||document.getElementById("panel")).appendChild(a3); }
   a3.style.display = sobra3>1 ? "block" : "none";
-  if(sobra3>1) a3.innerHTML="<b>Alcance de la solución:</b> el texto excede la hoja por "+
-    Math.ceil(sobra3/1.333)+" pt incluso con la hoja de continuación. Acorta alguna descripción.";
+  if(sobra3>1) a3.innerHTML="<b>Alcance de la solución / Entregables:</b> el texto excede la hoja por "+
+    Math.ceil(sobra3/1.333)+" pt incluso con la hoja de continuación. Acorta alguna descripción o quita entregables.";
   const excede = f.scrollHeight - f.clientHeight > 1;
   let a=document.getElementById("avisoPg5");
   if(!a){ a=document.createElement("div"); a.id="avisoPg5";
@@ -3013,6 +3019,50 @@ const IDX_CFG={
        def:()=>[["4.1","MEMORIA DESCRIPTIVA – AC-3000"],["4.2","CATÁLOGO DE CONCEPTOS AC-3000 EN 160MM"],["4.3","CERTIFICACIONES"]]
           .map(([c,t],i)=>({c:T("tecN"+(i+1),c), t:T("tecL"+(i+1),t)}))}
 };
+/* ---------- entregables: renglones que se agregan, editan y quitan en la hoja ----------
+   Sin edición se arma con los textos del formato (y con lo ya editado en las claves ent1…ent5). */
+const ENT_MAX=15, ENT_DEF=["Propuesta técnica y económica ejecutiva.", "Catálogo de conceptos.", "Cronograma ruta de implementación por fases para controlar tiempos y responsables.", "Condiciones comerciales.", "Formato de aceptación."];
+function _entDatos(){ return Array.isArray(S.entregables)?S.entregables:ENT_DEF.map((t,i)=>T("ent"+(i+1),t).replace(/\s*\n\s*/g," ")); }
+function _entEditable(){ if(!Array.isArray(S.entregables)) S.entregables=_entDatos(); return S.entregables; }
+function renderEntregables(forzar){
+  const c=document.getElementById("entLista"); if(!c||(!forzar&&c.contains(document.activeElement))) return;
+  const L=_entDatos();
+  /* un renglón vacío se ve en pantalla para llenarlo, pero no sale en los documentos (upload-cue) */
+  c.innerHTML=L.map((t,n)=>`<div class="entrow${t.trim()?"":" upload-cue"}"><span class="lbl">—</span>`+
+      `<span class="enttxt"${_ce(`data-ent="${n}" data-ph="Entregable…" title="Clic para editar; Enter agrega otro renglón"`)}>${esc(t)}</span>`+
+      `<span class="upload-cue ixdel" onclick="entQuitar(${n})" title="Quitar este renglón">✕</span></div>`).join("")+
+    (L.length<ENT_MAX?`<div class="upload-cue cq-addbox entadd" onclick="entAgregar()" title="Agregar un entregable">＋ agregar</div>`:"");
+}
+function _entRefrescar(foco){
+  guardarEstado(); renderEntregables(true);
+  paginarPg3(); renumerarPies(); avisarDesborde();
+  if(foco!==undefined) _enfocar(`[data-ent="${foco}"]`);
+}
+function entAgregar(tras){
+  const L=_entEditable(); if(L.length>=ENT_MAX) return;
+  const n=tras===undefined?L.length:tras+1;
+  L.splice(n,0,""); _entRefrescar(n);
+}
+function entQuitar(n){
+  const L=_entEditable(); if(n>=L.length) return;
+  if(L[n].trim()&&!confirm(`¿Quitar «${L[n].trim()}» de los entregables?`)) return;
+  L.splice(n,1); _entRefrescar();
+}
+document.addEventListener("input",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.ent===undefined) return;
+  const L=_entEditable(), t=el.textContent.replace(/\s*\n\s*/g," ").trim();
+  if(!t&&el.textContent) el.textContent="";
+  L[+el.dataset.ent]=t; el.parentElement.classList.toggle("upload-cue",!t);
+  guardarEstado();
+},true);
+document.addEventListener("keydown",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.ent===undefined||e.isComposing) return;
+  const n=+el.dataset.ent;
+  if(e.key==="Enter"){ e.preventDefault(); if(el.textContent.trim()) entAgregar(n); }
+  else if(e.key==="Backspace"&&!el.textContent&&_entDatos().length>1){
+    e.preventDefault(); _entEditable().splice(n,1); _entRefrescar(Math.max(0,n-1));
+  }
+},true);
 function _idxDatos(k){ const v=(S.idx||{})[k]; return Array.isArray(v)?v:IDX_CFG[k].def(); }
 function _idxEditable(k){ if(!S.idx||typeof S.idx!=="object") S.idx={}; if(!Array.isArray(S.idx[k])) S.idx[k]=IDX_CFG[k].def(); return S.idx[k]; }
 function _idxHTML(k){
@@ -4060,7 +4110,7 @@ function exportarWord(){
       valor:[[T("val1l"),T("val1t")],[T("val2l"),T("val2t")],[T("val3l"),T("val3t")]],
       alcance:[[T("alcC0","DIAGNÓSTICO"),_valor("alc0d"),_valor("alc0r")],[T("alcC1","DISEÑO DE SOLUCIÓN"),_valor("alc1d"),_valor("alc1r")],
                [T("alcC2","SUMINISTRO / SERVICIO"),_valor("alc2d"),_valor("alc2r")],[T("alcC3","SOPORTE"),_valor("alc3d"),_valor("alc3r")]],
-      entregables:[T("ent1"),T("ent2"),T("ent3"),T("ent4"),T("ent5")],
+      entregables:_entDatos().filter(t=>t.trim()),
       inv:{rows:rows, subtotal:hay?fmt(subtotal):fmtPH(), iva:hay?fmt(iva):fmtPH(),
            total:hay?fmt(total):fmtPH(), moneda:MONEDAS[_mon()].nombre+" ("+_mon()+")"},
       notasInv:S.notasInv||"",
