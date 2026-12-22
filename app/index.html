@@ -500,7 +500,7 @@ body[data-enlinea] #docsForm { display:none; }
         <div class="hint">Los precios unitarios se capturan en <b>MXN</b>; los importes del documento se convierten con este tipo de cambio.</div>
       </div>
       <div class="money-preview" id="moneyPreview"></div>
-      <div class="hint">El importe de cada partida, el subtotal, el IVA y el total se calculan solos. Máximo recomendado: 7 partidas (para que la tabla no invada el cronograma).</div>
+      <div class="hint">El importe de cada partida, el subtotal, el IVA y el total se calculan solos. Si la tabla ya no deja lugar, el cronograma pasa solo a la hoja siguiente.</div>
     </div>
   </details>
 
@@ -883,11 +883,12 @@ UNITARIO</span>
     </div>
     <div id="notasInvCue" class="upload-cue abx-cue" style="margin-top:10pt" onclick="notasInvAgregar()">＋ Notas especiales — clic aquí para agregarlas</div>
   </div>
-  <div class="divider" style="position:absolute;left:50.2pt;right:50.2pt;top:473.2pt"></div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:483.3pt">
+  <div id="cronoBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:473.2pt">
+  <div class="divider" style="position:absolute;left:0;right:0;top:0"></div>
+  <div style="position:absolute;left:0;right:0;top:10.1pt">
     <div class="secH"><span class="n">06</span><span class="t">Cronograma de implementación</span></div>
   </div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:511.5pt;min-height:183.7pt;background:#fff;border:.75pt solid var(--deep)">
+  <div style="position:absolute;left:0;right:0;top:38.3pt;min-height:183.7pt;background:#fff;border:.75pt solid var(--deep)">
     <div style="position:relative;height:29.3pt">
       <span class="lbl" style="position:absolute;left:9pt;top:6.9pt;font-size:7.12pt" data-txt="crH1">FASE</span>
       <span class="lbl" style="position:absolute;left:51pt;top:6.9pt;font-size:7.12pt" data-txt="crH2">ACTIVIDAD</span>
@@ -921,6 +922,11 @@ ESTIMADA</span>
       <span style="font-size:9.75pt" data-bind="crr3"></span>
     </div>
   </div>
+  </div>
+</section>
+
+<!-- ====== PÁGINA 4b — continuación automática (solo si la inversión no deja lugar al cronograma) ====== -->
+<section class="pg" id="pg4b" data-hl="SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS" data-hr="folio" data-r2="1" style="display:none">
 </section>
 
 <!-- ============================== PÁGINA 5 — CONDICIONES / SUPUESTOS / RECOMENDACIONES ============================== -->
@@ -1374,7 +1380,8 @@ const XPAG_NOMBRES=["Portada","Índice · Resumen · Objetivo","Valor · Alcance
 "A—07 Banco de Sangre","Portada — Anexos técnicos","4.1 Memoria descriptiva",
 "Características 1/3","Características 2/3","Características 3/3",
 "Catálogo 1/3","Catálogo 2/3","Catálogo 3/3","4.3 Certificaciones"];
-const XPAGS=[...document.querySelectorAll(".pg")].filter(pg=>pg.id!=="pg2b"&&pg.id!=="pg3b"&&pg.id!=="pg5b");
+const XPAGS=[...document.querySelectorAll(".pg")].filter(pg=>pg.id!=="pg2b"&&pg.id!=="pg3b"&&pg.id!=="pg4b"&&pg.id!=="pg5b");
+document.querySelectorAll("#pg4b .pgctl").forEach(e=>e.remove());
 XPAGS.forEach((pg,i)=>{ pg.dataset.aid="b"+i; });
 /* encabezados de página editables: el izquierdo cuando no es el nombre de la línea
    (ese lo gobierna la línea de negocio) y el derecho cuando no es el folio. Las hojas
@@ -1426,6 +1433,7 @@ function aplicarOrden(){
     cont.appendChild(el);
     if(tk==="b1"){ const c=document.getElementById("pg2b"); if(c) cont.appendChild(c); }
     if(tk==="b2"){ const c=document.getElementById("pg3b"); if(c) cont.appendChild(c); }
+    if(tk==="b3"){ const c=document.getElementById("pg4b"); if(c) cont.appendChild(c); }
     if(tk==="b4"){ const c=document.getElementById("pg5b"); if(c) cont.appendChild(c); }
     if(oc.includes(tk)){
       const idx=XPAGS.findIndex(p2=>p2.dataset.aid===tk);
@@ -2261,6 +2269,7 @@ function render(){
   acomodarEncabezados();
   paginarPg2();
   paginarPg3();
+  paginarPg4();
   paginarPg5();
   avisarDesborde();
   const img=document.getElementById("fotoBancoImg");
@@ -2378,6 +2387,29 @@ function paginarPg3(){
     }
   }
 }
+/* Si la inversión (con sus notas) no le deja lugar, el cronograma pasa a la hoja siguiente. */
+function paginarPg4(){
+  const bloque=document.getElementById("cronoBloque"), iw=document.getElementById("invWrap"),
+        pg4b=document.getElementById("pg4b");
+  if(!bloque||!iw||!pg4b) return;
+  if(bloque.contains(document.activeElement)) return;      /* no mover mientras se escribe */
+  const pg4=iw.closest(".pg"), filete=bloque.querySelector(".divider");
+  if(bloque.parentElement!==pg4) pg4.appendChild(bloque);
+  bloque.style.top="473.2pt"; filete.style.display=""; pg4b.style.display="none";
+  if(!_visPg(pg4)) return;
+  if(iw.offsetTop+iw.offsetHeight > (473.2-4)*4/3){
+    pg4b.appendChild(bloque);
+    bloque.style.top="84.7pt"; filete.style.display="none"; pg4b.style.display="";
+  }
+}
+document.addEventListener("focusout",e=>{
+  if(!e.target.closest||!e.target.closest("#invWrap")) return;
+  setTimeout(()=>{
+    const f=document.activeElement;
+    if(f&&f.closest&&f.closest("#invWrap")) return;
+    paginarPg4(); renumerarPies(); avisarDesborde();
+  },0);
+});
 /* Si las condiciones ya no caben, Supuestos y Recomendaciones pasan a una hoja nueva. */
 function paginarPg5(){
   const flow=document.getElementById("pg5flow"), resto=document.getElementById("pg5resto"),
@@ -2500,10 +2532,11 @@ function avisarDesborde(){
       "background:#fff;color:#AB141C;font-size:11.5px;line-height:1.45;display:none";
     (document.getElementById("panelScroll")||document.getElementById("panel")).appendChild(a4); }
   if(iw){
-    const lim=473.2*4/3, fin=iw.offsetTop+iw.offsetHeight;
+    const aparte=document.getElementById("pg4b").style.display!=="none";
+    const lim=(aparte?708:473.2)*4/3, fin=iw.offsetTop+iw.offsetHeight;
     const sobra4=fin-(lim-5);
     a4.style.display = sobra4>1 ? "block" : "none";
-    if(sobra4>1) a4.innerHTML="<b>Inversión / Notas especiales:</b> el bloque invade el cronograma por "+
+    if(sobra4>1) a4.innerHTML="<b>Inversión / Notas especiales:</b> el bloque "+(aparte?"se sale de la hoja":"invade el cronograma")+" por "+
       Math.ceil(sobra4/1.333)+" pt. Acorta las notas o reduce partidas.";
   }
   const f2=["pg2flow","pg2bflow"].map(i=>document.getElementById(i)).filter(Boolean);
