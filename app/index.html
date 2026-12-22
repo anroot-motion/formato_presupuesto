@@ -196,6 +196,10 @@ body[data-enlinea] #docsForm { display:none; }
 .enttxt:hover { background:rgba(2,140,214,.07); cursor:text; }
 .enttxt:focus { background:rgba(2,140,214,.05); outline:none; }
 .entrow:hover .ixdel, .entrow:focus-within .ixdel { display:block; }
+#anxLista { position:relative; }
+#anxLista .entrow { padding:9.5pt 20pt 9pt 0; }
+#anxLista .enttxt { font-weight:400; }
+#anxLista.compacta .entrow { padding:5pt 20pt 5pt 0; }
 .valtxt { font-size:10.12pt; line-height:16.5pt; padding:6.9pt 12pt 5.5pt 11.2pt; color:var(--deep); text-align:justify; }
 #covH1 { font-family:var(--cond); font-weight:700; font-size:39pt; line-height:.941; color:var(--blue); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
 .cvrow { display:flow-root; position:relative; min-height:33.1pt; padding:0 10pt 5pt 155.3pt; overflow-wrap:anywhere; }
@@ -993,13 +997,7 @@ ESTIMADA</span>
   </div>
   <div id="anexosBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:388.1pt">
     <div class="secH"><span class="n">11</span><span class="t">Anexos</span></div>
-    <div style="margin-top:14pt">
-      <div style="display:flex;gap:7.6pt;padding:9pt 0 9pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx1">Aplicaciones del sistema</span></div>
-      <div style="display:flex;gap:7.6pt;padding:9.5pt 0 9pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx2">Anexo A: Especificaciones técnicas.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:9.5pt 0 9pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx3">Anexo B: Catálogo de conceptos detallado.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:9.5pt 0 9pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx4">Anexo C: Fichas técnicas, certificaciones o pólizas.</span></div>
-      <div style="display:flex;gap:7.6pt;padding:9.5pt 0 9pt"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx5">Anexo D: Evidencias, diagramas o referencias visuales.</span></div>
-    </div>
+    <div id="anxLista" style="margin-top:14pt"></div>
   </div>
   <div class="endmark"><span class="tick" style="left:440.3pt"></span></div>
   <div class="endtext center" data-txt="endFirmas">DOCUMENTO CONFIDENCIAL</div>
@@ -1331,6 +1329,7 @@ const DEFAULTS = {
   ocultas:[],
   textos:{},
   numValores:3,
+  anexos:null, /* null = lista del formato; si se edita, arreglo de textos */
   entregables:null, /* null = lista del formato; si se edita, arreglo de textos */
   tamTitulo:"N", tamSec:"N", /* tamaño de letra: N normal · M mediano · C chico */
   orden:null,
@@ -2159,6 +2158,7 @@ function render(){
   renderAppBoxes();
   renderIndices();
   renderEntregables();
+  renderAnexos();
   renderFirmantes();
   renderValoresPortada();
   aplicarOcultas();
@@ -2592,6 +2592,14 @@ function avisarDesborde(){
   a3.style.display = sobra3>1 ? "block" : "none";
   if(sobra3>1) a3.innerHTML="<b>Alcance de la solución / Entregables:</b> el texto excede la hoja por "+
     Math.ceil(sobra3/1.333)+" pt incluso con la hoja de continuación. Acorta alguna descripción o quita entregables.";
+  const ab=document.getElementById("anexosBloque");
+  let a6=document.getElementById("avisoAnx");
+  if(!a6){ a6=document.createElement("div"); a6.id="avisoAnx"; a6.style.cssText=a4.style.cssText;
+    (document.getElementById("panelScroll")||document.getElementById("panel")).appendChild(a6); }
+  const sobra6=ab?ab.offsetTop+ab.offsetHeight-655*4/3:0;
+  a6.style.display = sobra6>1 ? "block" : "none";
+  if(sobra6>1) a6.innerHTML="<b>Anexos:</b> la lista se sale de la hoja por "+
+    Math.ceil(sobra6/1.333)+" pt. Acorta o quita renglones.";
   const excede = f.scrollHeight - f.clientHeight > 1;
   let a=document.getElementById("avisoPg5");
   if(!a){ a=document.createElement("div"); a.id="avisoPg5";
@@ -3140,6 +3148,61 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"){ e.preventDefault(); if(el.textContent.trim()) entAgregar(n); }
   else if(e.key==="Backspace"&&!el.textContent&&_entDatos().length>1){
     e.preventDefault(); _entEditable().splice(n,1); _entRefrescar(Math.max(0,n-1));
+  }
+},true);
+/* ---------- anexos: un renglón por anexo, con su guion y su línea ----------
+   Sin edición se arma con los textos del formato (y con lo ya editado en anx1…anx5); lo que se había
+   escrito en varios renglones dentro de uno solo se separa. */
+const ANX_MAX=15, ANX_DEF=[
+  "Aplicaciones del sistema",
+  "Anexo A: Especificaciones técnicas.",
+  "Anexo B: Catálogo de conceptos detallado.",
+  "Anexo C: Fichas técnicas, certificaciones o pólizas.",
+  "Anexo D: Evidencias, diagramas o referencias visuales."];
+const _anxLineas=t=>String(t).split(/\n/).map(x=>x.replace(/^\s*[-–—•]\s*/,"").trim()).filter(Boolean);
+function _anxDatos(){ return Array.isArray(S.anexos)?S.anexos:ANX_DEF.flatMap((t,i)=>_anxLineas(T("anx"+(i+1),t))); }
+function _anxEditable(){ if(!Array.isArray(S.anexos)) S.anexos=_anxDatos(); return S.anexos; }
+function renderAnexos(forzar){
+  const c=document.getElementById("anxLista"); if(!c||(!forzar&&c.contains(document.activeElement))) return;
+  const L=_anxDatos();
+  c.classList.toggle("compacta",L.length>7);
+  c.innerHTML=L.map((t,n)=>`<div class="entrow${t.trim()?"":" upload-cue"}"><span class="lbl">—</span>`+
+      `<span class="enttxt"${_ce(`data-anx="${n}" data-ph="Anexo…" title="Clic para editar; Enter agrega otro renglón"`)}>${esc(t)}</span>`+
+      `<span class="upload-cue ixdel" onclick="anxQuitar(${n})" title="Quitar este renglón">✕</span></div>`).join("")+
+    (L.length<ANX_MAX?`<div class="upload-cue cq-addbox entadd" onclick="anxAgregar()" title="Agregar un anexo">＋ agregar</div>`:"");
+}
+function _anxRefrescar(foco){
+  guardarEstado(); renderAnexos(true); avisarDesborde();
+  if(foco!==undefined) _enfocar(`[data-anx="${foco}"]`);
+}
+function anxAgregar(tras){
+  const L=_anxEditable(); if(L.length>=ANX_MAX) return;
+  const n=tras===undefined?L.length:tras+1;
+  L.splice(n,0,""); _anxRefrescar(n);
+}
+function anxQuitar(n){
+  const L=_anxEditable(); if(n>=L.length) return;
+  if(L[n].trim()&&!confirm(`¿Quitar «${L[n].trim()}» de los anexos?`)) return;
+  L.splice(n,1); _anxRefrescar();
+}
+document.addEventListener("input",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.anx===undefined) return;
+  const L=_anxEditable(), n=+el.dataset.anx;
+  if(/\n/.test(el.textContent.trim())){                 /* se pegó una lista: un renglón por línea */
+    const partes=_anxLineas(el.textContent).slice(0,ANX_MAX-L.length+1);
+    L.splice(n,1,...partes); _anxRefrescar(n+partes.length-1); return;
+  }
+  const t=el.textContent.replace(/\n/g,"").trim();
+  if(!t&&el.textContent) el.textContent="";
+  L[n]=t; el.parentElement.classList.toggle("upload-cue",!t);
+  guardarEstado();
+},true);
+document.addEventListener("keydown",e=>{
+  const el=e.target; if(!el||!el.dataset||el.dataset.anx===undefined||e.isComposing) return;
+  const n=+el.dataset.anx;
+  if(e.key==="Enter"){ e.preventDefault(); if(el.textContent.trim()) anxAgregar(n); }
+  else if(e.key==="Backspace"&&!el.textContent&&_anxDatos().length>1){
+    e.preventDefault(); _anxEditable().splice(n,1); _anxRefrescar(Math.max(0,n-1));
   }
 },true);
 function _idxDatos(k){ const v=(S.idx||{})[k]; return Array.isArray(v)?v:IDX_CFG[k].def(); }
@@ -4204,7 +4267,7 @@ function exportarWord(){
             [T("cndL6","Garantía"),_valor("condGarantia")]],
       supuestos:T("supuestos"),
       recomendaciones:T("recomendaciones"),
-      anexos:[T("anx1"),T("anx2"),T("anx3"),T("anx4"),T("anx5")],
+      anexos:_anxDatos().filter(t=>t.trim()),
       apps:APPS.filter(ap=>!(S.ocultas||[]).includes(({lab:"b7",terapia:"b8",enfermeras:"b9",urgencias:"b10",farmacia:"b11",quirurgicas:"b12",banco:"b13"})[ap.key])),
       memoria:[[T("mem1l"),T("mem1v")],[T("mem2l"),T("mem2v")],[T("mem3l"),T("mem3v")],[T("mem4l"),T("mem4v")],[T("mem5l"),T("mem5v")]],
       feats:(()=>{
