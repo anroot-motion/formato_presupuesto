@@ -986,11 +986,12 @@ ESTIMADA</span>
 
 <!-- ============================== PÁGINA 6 — ACEPTACIÓN Y FIRMAS / ANEXOS ============================== -->
 <section class="pg" id="pgFirmas" data-hl="SNE — SISTEMAS NEUMÁTICOS DE ENVÍOS" data-hr="folio" data-r2="1">
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:94.8pt">
+  <div id="firmasBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:94.8pt">
+    <div class="divider" style="display:none"></div>
     <div class="secH"><span class="n">10</span><span class="t">Aceptación y firmas</span></div>
+    <div id="firmasZona" style="position:relative;margin-top:15.7pt;height:173.2pt"></div>
   </div>
-  <div id="firmasZona" style="position:absolute;left:50.2pt;right:50.2pt;top:126pt;height:173.2pt"></div>
-  <div style="position:absolute;left:50.2pt;right:50.2pt;top:388.1pt">
+  <div id="anexosBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:388.1pt">
     <div class="secH"><span class="n">11</span><span class="t">Anexos</span></div>
     <div style="margin-top:14pt">
       <div style="display:flex;gap:7.6pt;padding:9pt 0 9pt;border-bottom:.75pt solid var(--line)"><span class="lbl" style="font-size:9pt;flex:none">—</span><span style="font-size:10.5pt;color:var(--deep)" data-txt="anx1">Aplicaciones del sistema</span></div>
@@ -2410,11 +2411,43 @@ document.addEventListener("focusout",e=>{
     paginarPg4(); renumerarPies(); avisarDesborde();
   },0);
 });
+/* Aceptación y firmas se acomoda debajo de Recomendaciones cuando cabe completa en esa hoja;
+   así 08, 09 y 10 quedan juntas y la hoja de firmas conserva solo los Anexos. */
+function firmasASuHoja(){
+  const bloque=document.getElementById("firmasBloque"), pg=document.getElementById("pgFirmas");
+  if(!bloque||!pg) return true;
+  if(bloque.parentElement===pg) return true;
+  if(bloque.contains(document.activeElement)) return false;
+  const anexos=document.getElementById("anexosBloque");
+  pg.insertBefore(bloque,anexos);
+  Object.assign(bloque.style,{position:"absolute",top:"94.8pt",left:"50.2pt",right:"50.2pt",marginTop:""});
+  bloque.querySelector(".divider").style.display="none";
+  bloque.querySelector(".secH").style.marginTop="";
+  anexos.style.top="388.1pt";
+  return true;
+}
+function juntarFirmas(resto){
+  const bloque=document.getElementById("firmasBloque"), pg=document.getElementById("pgFirmas");
+  if(!bloque||!pg||bloque.parentElement!==pg||bloque.contains(document.activeElement)) return;
+  /* solo si la hoja de firmas va justo después de la de condiciones (sin hojas intermedias) */
+  const pg5=document.getElementById("pg5flow").closest(".pg");
+  const visibles=ordenActual().filter(tk=>!(S.ocultas||[]).includes(tk));
+  const k=visibles.indexOf(pg5.dataset.aid);
+  if(k<0||visibles[k+1]!==pg.dataset.aid) return;
+  const flow=resto.parentElement;
+  resto.appendChild(bloque);
+  Object.assign(bloque.style,{position:"static",top:"",left:"",right:"",marginTop:"20pt"});
+  bloque.querySelector(".divider").style.display="";
+  bloque.querySelector(".secH").style.marginTop="10.1pt";
+  if(flow.scrollHeight-flow.clientHeight>1){ firmasASuHoja(); return; }   // no cupo
+  document.getElementById("anexosBloque").style.top="94.8pt";
+}
 /* Si las condiciones ya no caben, Supuestos y Recomendaciones pasan a una hoja nueva. */
 function paginarPg5(){
   const flow=document.getElementById("pg5flow"), resto=document.getElementById("pg5resto"),
         pg5b=document.getElementById("pg5b"), destino=document.getElementById("pg5bflow");
   if(!flow||!resto||!pg5b) return;
+  if(!firmasASuHoja()) return;                            /* se está escribiendo en las firmas */
   const fileteGuia = resto.querySelector(".divider");       // filete que separa de las condiciones
   if(resto.parentElement!==flow) flow.appendChild(resto);   // intentar todo en la hoja 5
   pg5b.style.display="none";
@@ -2424,6 +2457,7 @@ function paginarPg5(){
     pg5b.style.display="";
     if(fileteGuia) fileteGuia.style.display="none";         // arriba de la hoja no hace falta
   }
+  juntarFirmas(resto);
   renumerarPies();
 }
 /* notas especiales: alta desde el cue y edición en el lugar */
