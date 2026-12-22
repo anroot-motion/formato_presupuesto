@@ -199,7 +199,7 @@ body[data-enlinea] #docsForm { display:none; }
 #anxLista { position:relative; }
 #anxLista .entrow { padding:9.5pt 20pt 9pt 0; }
 #anxLista .enttxt { font-weight:400; }
-#anxLista.compacta .entrow { padding:5pt 20pt 5pt 0; }
+#anxLista.compacta .entrow { padding:4pt 20pt 4pt 0; line-height:13pt; }
 .valtxt { font-size:10.12pt; line-height:16.5pt; padding:6.9pt 12pt 5.5pt 11.2pt; color:var(--deep); text-align:justify; }
 #covH1 { font-family:var(--cond); font-weight:700; font-size:39pt; line-height:.941; color:var(--blue); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
 .cvrow { display:flow-root; position:relative; min-height:33.1pt; padding:0 10pt 5pt 155.3pt; overflow-wrap:anywhere; }
@@ -995,7 +995,7 @@ ESTIMADA</span>
     <div class="secH"><span class="n">10</span><span class="t">Aceptación y firmas</span></div>
     <div id="firmasZona" style="position:relative;margin-top:15.7pt;height:173.2pt"></div>
   </div>
-  <div id="anexosBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:388.1pt">
+  <div id="anexosBloque" style="position:absolute;left:50.2pt;right:50.2pt;top:318pt">
     <div class="secH"><span class="n">11</span><span class="t">Anexos</span></div>
     <div id="anxLista" style="margin-top:14pt"></div>
   </div>
@@ -2423,7 +2423,7 @@ function firmasASuHoja(){
   Object.assign(bloque.style,{position:"absolute",top:"94.8pt",left:"50.2pt",right:"50.2pt",marginTop:""});
   bloque.querySelector(".divider").style.display="none";
   bloque.querySelector(".secH").style.marginTop="";
-  anexos.style.top="388.1pt";
+  anexos.style.top="318pt";
   return true;
 }
 function juntarFirmas(resto){
