@@ -845,25 +845,25 @@ ECONÓMICA</h1>
   </div>
   <div id="invWrap" style="position:absolute;left:50.2pt;right:50.2pt;top:123pt">
   <div id="invTable" style="background:#fff;border:.75pt solid var(--deep)">
-    <div style="display:grid;grid-template-columns:47.2pt 228pt 46pt 52pt 64pt 1fr;padding:8pt 8.2pt 7pt 8.2pt;border-bottom:.7pt solid var(--deep)">
+    <div style="display:grid;grid-template-columns:36pt 202pt 56pt 50pt 74pt 1fr;padding:8pt 8.2pt 7pt 8.2pt;border-bottom:.7pt solid var(--deep)">
       <span class="lbl" style="font-size:7.12pt;line-height:9.7pt" data-txt="invH1">CLAVE</span>
       <span class="lbl" style="font-size:7.12pt;line-height:9.7pt" data-txt="invH2">CONCEPTO</span>
       <span class="lbl" style="font-size:7.12pt;line-height:9.7pt" data-txt="invH3">UNIDAD</span>
-      <span class="lbl" style="font-size:7.12pt;line-height:9.7pt;text-align:right" data-txt="invH4">CANTIDAD</span>
+      <span class="lbl" style="font-size:7.12pt;line-height:9.7pt;text-align:center" data-txt="invH4">CANTIDAD</span>
       <span class="lbl" style="font-size:7.12pt;line-height:9.7pt;text-align:right" data-txt="invH5">PRECIO
 UNITARIO</span>
       <span class="lbl" style="font-size:7.12pt;line-height:9.7pt;text-align:right" data-txt="invH6">IMPORTE</span>
     </div>
     <div id="invRows"></div>
-    <div style="display:grid;grid-template-columns:1fr 64pt 66pt;align-items:center;padding:0 8.2pt;height:26.2pt;border-top:.7pt solid var(--line)">
+    <div style="display:grid;grid-template-columns:1fr 64pt 74pt;align-items:center;padding:0 8.2pt;height:26.2pt;border-top:.7pt solid var(--line)">
       <span></span><span class="lblD" style="font-size:7.12pt;text-align:right;grid-column:1/3" data-txt="invSub">SUBTOTAL</span>
       <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:right" data-bind="subtotal"></span>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 64pt 66pt;align-items:center;padding:0 8.2pt;height:26.2pt;border-top:.7pt solid var(--line)">
+    <div style="display:grid;grid-template-columns:1fr 64pt 74pt;align-items:center;padding:0 8.2pt;height:26.2pt;border-top:.7pt solid var(--line)">
       <span></span><span class="lblD" style="font-size:7.12pt;text-align:right;grid-column:1/3" data-bind="ivaLabel">IVA / IMPUESTOS</span>
       <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:right" data-bind="iva"></span>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 66pt;align-items:center;padding:0 8.2pt;height:32.2pt;background:var(--blue)">
+    <div style="display:grid;grid-template-columns:1fr 74pt;align-items:center;padding:0 8.2pt;height:32.2pt;background:var(--blue)">
       <span style="font-family:var(--mono);font-size:7.5pt;letter-spacing:.15em;color:var(--bone);text-align:right;padding-right:26pt" data-txt="invTot">TOTAL DE INVERSIÓN</span>
       <span style="font-family:var(--mono);font-size:10.5pt;color:var(--bone);text-align:right" data-bind="total"></span>
     </div>
@@ -2222,11 +2222,11 @@ function render(){
     const ok=!isNaN(cant)&&!isNaN(precio);
     const imp = ok ? cant*precio : null;
     if(ok){ subtotal+=imp; hayImportes=true; }
-    return `<div style="display:grid;grid-template-columns:47.2pt 228pt 46pt 52pt 64pt 1fr;padding:${compact?'8pt':'12.7pt'} 8.2pt ${compact?'6pt':'10pt'};border-top:${i?'.7pt solid var(--line)':'none'};min-height:${compact?'28pt':'41.2pt'}">
+    return `<div style="display:grid;grid-template-columns:36pt 202pt 56pt 50pt 74pt 1fr;padding:${compact?'8pt':'12.7pt'} 8.2pt ${compact?'6pt':'10pt'};border-top:${i?'.7pt solid var(--line)':'none'};min-height:${compact?'28pt':'41.2pt'}">
       <span style="font-family:var(--mono);font-size:9pt;color:var(--blue)">${String(i+1).padStart(3,"0")}</span>
       <span style="font-size:9.75pt;line-height:13pt;color:var(--deep);padding-right:8pt">${esc(r.concepto)||INV_PH[i]||"[Concepto]"}</span>
       <span style="font-size:9.75pt;color:var(--deep)">${esc(r.unidad)||"[Unidad]"}</span>
-      <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:right">${r.cant!==""&&!isNaN(cant)?cant.toLocaleString("es-MX"):"[Cant.]"}</span>
+      <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:center">${r.cant!==""&&!isNaN(cant)?cant.toLocaleString("es-MX"):"[Cant.]"}</span>
       <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:right;padding-right:4pt;min-width:0">${!isNaN(precio)&&r.precio!==""?fmt(precio):fmtPH()}</span>
       <span style="font-family:var(--mono);font-size:9pt;color:var(--deep);text-align:right;min-width:0">${imp!==null?fmt(imp):fmtPH()}</span>
     </div>`;
@@ -3784,14 +3784,14 @@ function buildDocx(D, IMG, LOGOS){
       {text:T("invH1","CLAVE"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16}},
       {text:T("invH2","CONCEPTO"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16}},
       {text:T("invH3","UNIDAD"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16}},
-      {text:T("invH4","CANTIDAD"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16},po:{align:"right"}},
+      {text:T("invH4","CANTIDAD"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16},po:{align:"center"}},
       {text:T1("invH5","PRECIO UNITARIO"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16},po:{align:"right"}},
       {text:T("invH6","IMPORTE"),shade:DX.blue,ro:{font:DX.mono,size:13,color:DX.bone,caps:true,spacing:16},po:{align:"right"}}]}];
   D.inv.rows.forEach(r=>{ invRows.push({cells:[
       {text:r.clave,ro:{font:DX.mono,size:17,color:DX.blue}},
       {text:r.concepto,ro:{size:18}},
       {text:r.unidad,ro:{size:18}},
-      {text:r.cant,ro:{font:DX.mono,size:17},po:{align:"right"}},
+      {text:r.cant,ro:{font:DX.mono,size:17},po:{align:"center"}},
       {text:r.precio,ro:{font:DX.mono,size:17},po:{align:"right"}},
       {text:r.importe,ro:{font:DX.mono,size:17},po:{align:"right"}}]}); });
   invRows.push({cells:[{span:5,text:T("invSub","SUBTOTAL"),ro:{font:DX.mono,size:14,caps:true,spacing:20},po:{align:"right"}},
@@ -3800,7 +3800,7 @@ function buildDocx(D, IMG, LOGOS){
                        {text:D.inv.iva,ro:{font:DX.mono,size:17},po:{align:"right"}}]});
   invRows.push({cells:[{span:5,shade:DX.blue,text:T("invTot","TOTAL DE INVERSIÓN"),ro:{font:DX.mono,size:15,color:DX.bone,caps:true,spacing:20},po:{align:"right"}},
                        {shade:DX.blue,text:D.inv.total,ro:{font:DX.mono,size:20,color:DX.bone,b:true},po:{align:"right"}}]});
-  b+=DTBL(invRows,{widths:[900,3480,1180,1180,1660,1680]});
+  b+=DTBL(invRows,{widths:[760,3240,1180,1000,1940,1960]});
   if(D.inv.moneda) b+=DP(DR("Importes expresados en "+D.inv.moneda+".",{font:DX.mono,size:15,color:DX.deep}),{before:60});
   if((D.notasInv||"").trim()){
     b+=DP(DR(T("notasLbl","NOTAS ESPECIALES"),{font:DX.mono,size:14,color:(D.accentHex||DX.red),caps:true,spacing:26}),{before:140,after:50});
